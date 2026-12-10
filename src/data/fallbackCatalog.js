@@ -1,3 +1,5 @@
+import { getApiBaseUrl } from '../config.js';
+
 /** Used when /api/models is unavailable — paths match public/models/library */
 export const FALLBACK_CATALOG = [
   { id: 'sofa-beige', name: 'Beige Three-Seat Sofa', category: 'sofa-collection', productType: 'sofa', collection: 'Sofa Collection', url: '/models/library/sofa-beige-three-seat.glb', features: ['360° viewing', 'Fabric color change'] },
@@ -15,11 +17,29 @@ export const FALLBACK_CATALOG = [
 
 export function normalizeModelUrl(url) {
   if (!url) return FALLBACK_CATALOG[0].url;
-  // User uploads stay on API /uploads (dynamic)
+  if (/^https?:\/\//i.test(url)) {
+    try {
+      const path = new URL(url).pathname;
+      if (path.startsWith('/uploads/') || path.startsWith('/models/')) return path;
+    } catch {
+      /* keep url */
+    }
+  }
   if (url.startsWith('/uploads/') && !url.includes('/uploads/library')) {
     return url;
   }
   return url.replace(/^\/uploads\/library\//, '/models/library/');
+}
+
+export function resolveModelLoadUrl(url) {
+  const normalized = normalizeModelUrl(url);
+  if (!normalized) return normalized;
+  if (/^https?:\/\//i.test(normalized)) return normalized;
+  if (normalized.startsWith('/uploads/') && !normalized.includes('/uploads/library')) {
+    const base = getApiBaseUrl();
+    return base ? `${base}${normalized}` : normalized;
+  }
+  return normalized;
 }
 
 export function mapCatalogItem(m) {

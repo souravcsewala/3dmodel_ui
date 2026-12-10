@@ -1,6 +1,7 @@
 import { Suspense } from 'react';
 import { Canvas } from '@react-three/fiber';
 import { ContactShadows, Environment, Html, OrbitControls } from '@react-three/drei';
+import { resolveModelLoadUrl } from '../../data/fallbackCatalog.js';
 import Lights from './Lights.jsx';
 import Model from './Model.jsx';
 
@@ -29,6 +30,8 @@ function ViewerCanvas({
     );
   }
 
+  const loadUrl = resolveModelLoadUrl(modelUrl);
+
   return (
     <Canvas
       camera={{ position: [0, 1.1, 3.2], fov: 42 }}
@@ -46,8 +49,8 @@ function ViewerCanvas({
       )}
       <Suspense fallback={<FallbackLoader />}>
         <Model
-          key={modelUrl}
-          url={modelUrl}
+          key={loadUrl}
+          url={loadUrl}
           wireframe={wireframe}
           materialColor={materialColor}
           onLoaded={onModelLoaded}
