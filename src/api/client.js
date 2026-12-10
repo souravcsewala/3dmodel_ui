@@ -1,4 +1,6 @@
-const API_BASE = import.meta.env.VITE_API_URL || '';
+import { getApiBaseUrl } from '../config.js';
+
+const API_BASE = getApiBaseUrl();
 
 async function parseJson(res) {
   const data = await res.json().catch(() => ({}));
