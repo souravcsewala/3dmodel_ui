@@ -4,9 +4,8 @@
  * Local: `npm run dev` — খালি base, Vite proxy ব্যবহার করে।
  */
 export const appConfig = {
-  useLiveApi: false,
-  /** উদাহরণ: 'https://your-api.onrender.com' (শেষে / দেবেন না) */
-  liveApiUrl: 'https://YOUR-API.onrender.com',
+  useLiveApi: true,
+  liveApiUrl: 'https://threedmodel-server-9l09.onrender.com',
 };
 
 export function getApiBaseUrl() {
