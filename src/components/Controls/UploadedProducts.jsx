@@ -1,4 +1,4 @@
-export default function UploadedProducts({ uploads, activeUrl, onSelect, loading }) {
+export default function UploadedProducts({ uploads, activeUrl, onSelect, onDelete, deletingUrl, loading }) {
   return (
     <div className="uploaded-products">
       <div className="section-head">
@@ -7,22 +7,41 @@ export default function UploadedProducts({ uploads, activeUrl, onSelect, loading
       </div>
       {loading && <p className="muted">Loading uploads…</p>}
       {!loading && !uploads.length && (
-        <p className="muted">Upload a GLB file — it appears here instantly on the live site.</p>
+        <div className="upload-callout">
+          <p className="upload-callout-title">Upload your file</p>
+          <p className="muted">Use Upload in the toolbar — your models list here. Demos are in the Demo dropdown.</p>
+        </div>
       )}
       {!loading && uploads.length > 0 && (
         <ul className="uploaded-list">
-          {uploads.map((item) => (
-            <li key={item.id || item.url}>
-              <button
-                type="button"
-                className={`uploaded-item${activeUrl === item.url ? ' active' : ''}`}
-                onClick={() => onSelect(item.url)}
-              >
-                <span className="uploaded-name">{item.name}</span>
-                <span className="uploaded-meta">{(item.size / 1024 / 1024).toFixed(2)} MB · dynamic</span>
-              </button>
-            </li>
-          ))}
+          {uploads.map((item) => {
+            const isDeleting = deletingUrl === item.url;
+            return (
+              <li key={item.id || item.url} className="uploaded-row">
+                <button
+                  type="button"
+                  className={`uploaded-item${activeUrl === item.url ? ' active' : ''}`}
+                  onClick={() => onSelect(item.url)}
+                  disabled={isDeleting}
+                >
+                  <span className="uploaded-name">{item.name}</span>
+                  <span className="uploaded-meta">
+                    {item.size ? `${(item.size / 1024 / 1024).toFixed(2)} MB` : 'Upload'}
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  className="btn-upload-delete"
+                  aria-label={`Delete ${item.name}`}
+                  title="Delete upload"
+                  disabled={isDeleting || !onDelete}
+                  onClick={() => onDelete(item)}
+                >
+                  {isDeleting ? '…' : '×'}
+                </button>
+              </li>
+            );
+          })}
         </ul>
       )}
     </div>

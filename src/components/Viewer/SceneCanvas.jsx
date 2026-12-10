@@ -26,7 +26,10 @@ function ViewerCanvas({
 }) {
   if (!modelUrl) {
     return (
-      <div className="viewer-empty">Select a product from the catalog above.</div>
+      <div className="viewer-empty">
+        <p className="viewer-empty-title">No model loaded</p>
+        <p className="viewer-empty-hint">Upload your GLB or choose a demo from the toolbar.</p>
+      </div>
     );
   }
 

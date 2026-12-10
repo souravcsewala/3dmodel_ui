@@ -34,6 +34,12 @@ export async function fetchModelList() {
   return parseJson(res);
 }
 
+export async function deleteUploadedModel(filename) {
+  const safe = encodeURIComponent(filename);
+  const res = await fetch(`${API_BASE}/api/models/upload/${safe}`, { method: 'DELETE' });
+  return parseJson(res);
+}
+
 export async function uploadModel(file, onProgress) {
   const form = new FormData();
   form.append('model', file);

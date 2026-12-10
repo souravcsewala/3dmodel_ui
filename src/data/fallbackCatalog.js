@@ -16,7 +16,7 @@ export const FALLBACK_CATALOG = [
 ];
 
 export function normalizeModelUrl(url) {
-  if (!url) return FALLBACK_CATALOG[0].url;
+  if (!url) return null;
   if (/^https?:\/\//i.test(url)) {
     try {
       const path = new URL(url).pathname;
@@ -25,12 +25,14 @@ export function normalizeModelUrl(url) {
       /* keep url */
     }
   }
+  // User uploads stay as /uploads/... in settings (served from API host when live)
   if (url.startsWith('/uploads/') && !url.includes('/uploads/library')) {
     return url;
   }
   return url.replace(/^\/uploads\/library\//, '/models/library/');
 }
 
+/** Absolute URL for GLTF loader — uploads hit API, library GLBs stay on the UI origin. */
 export function resolveModelLoadUrl(url) {
   const normalized = normalizeModelUrl(url);
   if (!normalized) return normalized;

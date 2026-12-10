@@ -1,13 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { fetchSettings, saveSettings } from '../api/client.js';
-import { normalizeModelUrl, FALLBACK_CATALOG } from '../data/fallbackCatalog.js';
-
-const DEFAULT_MODEL = FALLBACK_CATALOG[0].url;
+import { normalizeModelUrl } from '../data/fallbackCatalog.js';
 
 const INITIAL = {
-  backgroundColor: '#1a1a2e',
+  backgroundColor: '#3f3f46',
   wireframe: false,
-  modelUrl: DEFAULT_MODEL,
+  modelUrl: null,
   splitWireframe: false,
   materialColor: '#c9b8a6',
   lampIntensity: 1.2,
@@ -32,7 +30,7 @@ export function useViewerSettings() {
           ...prev,
           backgroundColor: data.backgroundColor ?? prev.backgroundColor,
           wireframe: Boolean(data.wireframe),
-          modelUrl: normalizeModelUrl(data.modelUrl || DEFAULT_MODEL),
+          modelUrl: data.modelUrl ? normalizeModelUrl(data.modelUrl) : null,
           materialColor: data.materialColor || prev.materialColor,
           lampIntensity: data.lampIntensity ?? prev.lampIntensity,
         }));
@@ -59,7 +57,7 @@ export function useViewerSettings() {
         viewerId: 'default',
         backgroundColor: next.backgroundColor,
         wireframe: next.wireframe,
-        modelUrl: next.modelUrl === DEFAULT_MODEL ? null : next.modelUrl,
+        modelUrl: next.modelUrl || null,
         materialColor: next.materialColor,
         lampIntensity: next.lampIntensity,
       });
@@ -94,9 +92,9 @@ export function useViewerSettings() {
 
   const resetToDefault = useCallback(() => {
     updateSettings({
-      modelUrl: DEFAULT_MODEL,
+      modelUrl: null,
       wireframe: false,
-      backgroundColor: '#1a1a2e',
+      backgroundColor: '#3f3f46',
       splitWireframe: false,
       materialColor: '#c9b8a6',
       lampIntensity: 1.2,
@@ -111,6 +109,6 @@ export function useViewerSettings() {
     lastSaved,
     updateSettings,
     resetToDefault,
-    defaultModelUrl: DEFAULT_MODEL,
+    defaultModelUrl: null,
   };
 }

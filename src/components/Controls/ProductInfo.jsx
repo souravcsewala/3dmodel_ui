@@ -2,7 +2,7 @@ export default function ProductInfo({ product, dimensions }) {
   if (!product) {
     return (
       <div className="product-info">
-        <p className="muted">Select a product to see details and dimensions.</p>
+        <p className="muted">Upload a file or pick a demo from the toolbar.</p>
       </div>
     );
   }

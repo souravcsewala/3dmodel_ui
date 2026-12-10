@@ -12,7 +12,7 @@ import LampIntensity from './components/Controls/LampIntensity.jsx';
 import ProductInfo from './components/Controls/ProductInfo.jsx';
 import UploadedProducts from './components/Controls/UploadedProducts.jsx';
 import { useViewerSettings } from './hooks/useViewerSettings.js';
-import { fetchModelList, uploadModel } from './api/client.js';
+import { deleteUploadedModel, fetchModelList, uploadModel } from './api/client.js';
 import { FALLBACK_CATALOG, mapCatalogItem, normalizeModelUrl } from './data/fallbackCatalog.js';
 
 async function loadCatalog() {
@@ -21,8 +21,10 @@ async function loadCatalog() {
 }
 
 export default function App() {
-  const { settings, loading, saving, error, lastSaved, updateSettings, resetToDefault } = useViewerSettings();
+  const { settings, loading, saving, error, lastSaved, updateSettings, resetToDefault, defaultModelUrl } =
+    useViewerSettings();
   const [uploading, setUploading] = useState(false);
+  const [deletingUrl, setDeletingUrl] = useState(null);
   const [uploadProgress, setUploadProgress] = useState(0);
   const [modelLoading, setModelLoading] = useState(false);
   const [uploadError, setUploadError] = useState(null);
@@ -56,7 +58,15 @@ export default function App() {
     };
   }, []);
 
-  const userUploads = useMemo(() => catalog.filter((m) => m.source === 'upload' || m.category === 'upload'), [catalog]);
+  const userUploads = useMemo(
+    () => catalog.filter((m) => m.source === 'upload' || m.category === 'upload'),
+    [catalog]
+  );
+
+  const demoProducts = useMemo(
+    () => catalog.filter((m) => m.source !== 'upload' && m.category !== 'upload'),
+    [catalog]
+  );
 
   const activeProduct = useMemo(() => {
     const found = catalog.find((m) => m.url === settings.modelUrl);
@@ -74,6 +84,7 @@ export default function App() {
   }, [catalog, settings.modelUrl]);
 
   const productType = useMemo(() => {
+    if (!settings.modelUrl) return null;
     if (activeProduct?.productType) return activeProduct.productType;
     if (settings.modelUrl?.startsWith('/uploads/')) return 'custom';
     return 'sofa';
@@ -110,12 +121,39 @@ export default function App() {
     [updateSettings, refreshCatalog]
   );
 
+  const handleDeleteUpload = useCallback(
+    async (item) => {
+      const filename = item.filename || item.url?.split('/').pop();
+      if (!filename) return;
+      const label = item.name || filename;
+      if (!window.confirm(`Delete "${label}" from your uploads?`)) return;
+
+      setUploadError(null);
+      setDeletingUrl(item.url);
+      try {
+        await deleteUploadedModel(filename);
+        if (settings.modelUrl === item.url) {
+          setModelLoading(true);
+          updateSettings({ modelUrl: defaultModelUrl });
+        }
+        setCatalog((prev) => prev.filter((m) => m.url !== item.url));
+        await refreshCatalog();
+      } catch (e) {
+        setUploadError(e.message);
+      } finally {
+        setDeletingUrl(null);
+      }
+    },
+    [settings.modelUrl, defaultModelUrl, updateSettings, refreshCatalog]
+  );
+
   const productControls = (
     <>
-      {(productType === 'custom' ||
-        productType === 'sofa' ||
-        productType === 'chair' ||
-        productType === 'sneaker') && (
+      {productType &&
+        (productType === 'custom' ||
+          productType === 'sofa' ||
+          productType === 'chair' ||
+          productType === 'sneaker') && (
         <MaterialColorPicker
           label={
             productType === 'custom'
@@ -131,14 +169,14 @@ export default function App() {
           onChange={(materialColor) => updateSettings({ materialColor })}
         />
       )}
-      {productType === 'table' && (
+      {productType && productType === 'table' && (
         <WoodFinishPicker
           value={settings.materialColor}
           disabled={loading}
           onChange={(materialColor) => updateSettings({ materialColor })}
         />
       )}
-      {productType === 'lighting' && (
+      {productType && productType === 'lighting' && (
         <>
           <MaterialColorPicker
             label="Lamp material tint"
@@ -159,16 +197,16 @@ export default function App() {
   const toolbar = (
     <div className="toolbar">
       <div className="toolbar-group">
-        <span className="toolbar-group-label">Product</span>
+        <span className="toolbar-group-label">Models</span>
         <div className="toolbar-group-items">
+          <ModelUpload onUpload={handleUpload} uploading={uploading} progress={uploadProgress} disabled={loading} />
           <ModelPicker
-            models={catalog}
+            models={demoProducts}
             value={settings.modelUrl}
             loading={catalogLoading}
             disabled={loading}
             onChange={selectModel}
           />
-          <ModelUpload onUpload={handleUpload} uploading={uploading} progress={uploadProgress} disabled={loading} />
         </div>
       </div>
       <div className="toolbar-group">
@@ -204,7 +242,7 @@ export default function App() {
     <div className="status-bar">
       <div className="status-pill">
         <span className="status-label">Active</span>
-        <strong>{activeProduct?.name || settings.modelUrl?.split('/').pop() || '—'}</strong>
+        <strong>{activeProduct?.name || settings.modelUrl?.split('/').pop() || 'Upload or demo'}</strong>
         {productType === 'custom' && <span className="mini-badge">Upload</span>}
       </div>
       <div className="status-pill status-pill-muted">
@@ -227,12 +265,14 @@ export default function App() {
             activeUrl={settings.modelUrl}
             loading={catalogLoading}
             onSelect={selectModel}
+            onDelete={handleDeleteUpload}
+            deletingUrl={deletingUrl}
           />
           <ProductInfo product={activeProduct} dimensions={dimensions} />
         </>
       }
       viewer={
-        <ViewerErrorBoundary key={settings.modelUrl}>
+        <ViewerErrorBoundary key={settings.modelUrl || 'empty'}>
           <SceneCanvas
             modelUrl={settings.modelUrl}
             backgroundColor={settings.backgroundColor}
