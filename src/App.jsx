@@ -12,6 +12,8 @@ import LampIntensity from './components/Controls/LampIntensity.jsx';
 import ProductInfo from './components/Controls/ProductInfo.jsx';
 import UploadedProducts from './components/Controls/UploadedProducts.jsx';
 import { useViewerSettings } from './hooks/useViewerSettings.js';
+import { useTheme } from './hooks/useTheme.js';
+import ThemeToggle from './components/Controls/ThemeToggle.jsx';
 import { deleteUploadedModel, fetchModelList, uploadModel } from './api/client.js';
 import { FALLBACK_CATALOG, mapCatalogItem, normalizeModelUrl } from './data/fallbackCatalog.js';
 
@@ -21,6 +23,7 @@ async function loadCatalog() {
 }
 
 export default function App() {
+  const { theme, setTheme } = useTheme();
   const { settings, loading, saving, error, lastSaved, updateSettings, resetToDefault, defaultModelUrl } =
     useViewerSettings();
   const [uploading, setUploading] = useState(false);
@@ -233,6 +236,10 @@ export default function App() {
           <button type="button" className="btn btn-ghost" onClick={resetToDefault} disabled={loading}>
             Reset
           </button>
+          <label className="control theme-control">
+            <span className="control-title">Theme</span>
+            <ThemeToggle theme={theme} onChange={setTheme} disabled={loading} />
+          </label>
         </div>
       </div>
     </div>
@@ -257,6 +264,8 @@ export default function App() {
 
   return (
     <AppLayout
+      theme={theme}
+      onThemeChange={setTheme}
       toolbar={toolbar}
       sidebar={
         <>

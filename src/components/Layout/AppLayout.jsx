@@ -1,4 +1,6 @@
-export default function AppLayout({ toolbar, viewer, sidebar, status }) {
+import ThemeToggle from '../Controls/ThemeToggle.jsx';
+
+export default function AppLayout({ toolbar, viewer, sidebar, status, theme, onThemeChange }) {
   return (
     <div className="app">
       <header className="topbar">
@@ -15,6 +17,7 @@ export default function AppLayout({ toolbar, viewer, sidebar, status }) {
           </div>
         </div>
         <div className="topbar-meta">
+          <ThemeToggle theme={theme || 'light'} onChange={onThemeChange} />
           <span className="pill pill-live">Live preview</span>
         </div>
       </header>

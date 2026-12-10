@@ -1,9 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { fetchSettings, saveSettings } from '../api/client.js';
 import { normalizeModelUrl } from '../data/fallbackCatalog.js';
+import { getStoredTheme } from './useTheme.js';
+
+function defaultSceneBackground() {
+  return getStoredTheme() === 'dark' ? '#3f3f46' : '#e4e6de';
+}
 
 const INITIAL = {
-  backgroundColor: '#3f3f46',
+  backgroundColor: defaultSceneBackground(),
   wireframe: false,
   modelUrl: null,
   splitWireframe: false,
@@ -94,7 +99,7 @@ export function useViewerSettings() {
     updateSettings({
       modelUrl: null,
       wireframe: false,
-      backgroundColor: '#3f3f46',
+      backgroundColor: defaultSceneBackground(),
       splitWireframe: false,
       materialColor: '#c9b8a6',
       lampIntensity: 1.2,
